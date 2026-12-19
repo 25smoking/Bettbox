@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/component/proxydialer"
 	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/transport/anytls"
@@ -73,7 +72,7 @@ func (t *AnyTLS) ListenPacketContext(ctx context.Context, metadata *C.Metadata) 
 	destination := M.SocksaddrFromNet(metadata.UDPAddr())
 	// session.Stream implements SetReadDeadline natively via pipe.PipeReader
 	// and uot.LazyConn embeds net.Conn (tunnel closes session on read timeout).
-	return newPacketConn(N.NewThreadSafePacketConn(uot.NewLazyConn(c, uot.Request{Destination: destination})), t, true), nil
+	return newPacketConn(newUOTBatchPacketConn(c, uot.Request{Destination: destination}), t, true), nil
 }
 
 // SupportUOT implements C.ProxyAdapter
