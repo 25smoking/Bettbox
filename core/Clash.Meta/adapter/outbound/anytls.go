@@ -71,7 +71,9 @@ func (t *AnyTLS) ListenPacketContext(ctx context.Context, metadata *C.Metadata) 
 
 	// create uot on tcp
 	destination := M.SocksaddrFromNet(metadata.UDPAddr())
-	return NewPacketConn(N.NewThreadSafePacketConn(uot.NewLazyConn(c, uot.Request{Destination: destination})), t), nil
+	// session.Stream implements SetReadDeadline natively via pipe.PipeReader
+	// and uot.LazyConn embeds net.Conn (tunnel closes session on read timeout).
+	return newPacketConn(N.NewThreadSafePacketConn(uot.NewLazyConn(c, uot.Request{Destination: destination})), t, true), nil
 }
 
 // SupportUOT implements C.ProxyAdapter
